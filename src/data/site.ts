@@ -51,7 +51,7 @@ export const site = {
 		// initialRaised = montant affiché tant que la jauge ne lit pas la plateforme (slug vide ou plateforme injoignable).
 		projects: [
 			{ athlete: 'Chloé', projectSlug: 'chloe-briard-aviron-beach-rowing-sprint', initialRaised: 0 },
-			{ athlete: 'Vincent', projectSlug: '', initialRaised: 0 },
+			{ athlete: 'Vincent', projectSlug: 'vincent-noirot-brs', initialRaised: 0 },
 		],
 	},
 };
