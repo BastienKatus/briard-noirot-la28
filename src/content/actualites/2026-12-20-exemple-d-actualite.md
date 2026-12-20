@@ -13,7 +13,7 @@ photos:
     caption: Sortie d'entraînement
   - image: /actualites/exemple-chloe-solo-houle.jpg
     alt: Chloé Briard en solo sur la houle, lumière du soir
-draft: true
+draft: false
 ---
 Voici à quoi ressemble un article. Le texte peut contenir des **mots en gras**, des *italiques*, des [liens](https://www.soutienstonsportif.fr/) et des listes :
 
