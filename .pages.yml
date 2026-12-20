@@ -1,0 +1,113 @@
+# Configuration de Pages CMS (https://app.pagescms.org) : interface d'écriture des actualités.
+# Chaque enregistrement crée un commit sur main, et le workflow de déploiement met le site à jour en 1 à 2 minutes.
+# Les champs reprennent le schéma de src/content.config.ts : garder les deux fichiers d'accord.
+
+media:
+  - name: actualites
+    label: Photos des actualités
+    input: src/assets/actualites
+    output: /actualites
+    extensions: [jpg, jpeg, png, webp]
+    rename: safe
+    maxsize: 15MB
+
+content:
+  - name: actualites
+    label: Actualités
+    type: collection
+    path: src/content/actualites
+    filename: '{year}-{month}-{day}-{primary}.md'
+    view:
+      primary: title
+      fields: [title, date, author, draft]
+      sort: [date, title]
+      search: [title, summary]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Titre
+        type: string
+        required: true
+        description: Court et parlant, 90 caractères au plus. Il sert aussi à nommer le fichier de l'article.
+        options:
+          minlength: 5
+          maxlength: 90
+      - name: date
+        label: Date
+        type: date
+        required: true
+        description: Date affichée sur l'article. Les articles sont classés du plus récent au plus ancien.
+      - name: author
+        label: Écrit par
+        type: select
+        required: true
+        default: Chloé & Vincent
+        options:
+          values: [Chloé, Vincent, Chloé & Vincent]
+      - name: summary
+        label: Résumé
+        type: text
+        required: true
+        description: 1 ou 2 phrases (220 caractères au plus), affichées sur la carte de l'article et dans Google.
+        options:
+          minlength: 20
+          maxlength: 220
+      - name: cover
+        label: Photo de couverture
+        type: image
+        required: true
+        description: Photo en format paysage de préférence. Elle est redimensionnée automatiquement.
+        options:
+          media: actualites
+      - name: coverAlt
+        label: Description de la photo de couverture
+        type: string
+        required: true
+        description: "Ce que montre la photo, pour les personnes malvoyantes et Google (ex. : *Chloé sort de l'eau après la finale*)."
+        options:
+          minlength: 5
+          maxlength: 160
+      - name: body
+        label: Texte de l'article
+        type: rich-text
+        required: true
+        description: Titres, gras, listes et liens sont possibles. Les photos se mettent dans « Photos de l'article » ci-dessous.
+        options:
+          format: markdown
+          media: false
+      - name: photos
+        label: Photos de l'article
+        type: object
+        description: Galerie affichée sous le texte (24 photos au plus). Un clic agrandit la photo.
+        list:
+          max: 24
+          collapsible:
+            collapsed: true
+            summary: '{fields.alt}'
+        fields:
+          - name: image
+            label: Photo
+            type: image
+            required: true
+            options:
+              media: actualites
+          - name: alt
+            label: Description de la photo
+            type: string
+            required: true
+            options:
+              minlength: 5
+              maxlength: 160
+          - name: caption
+            label: Légende (facultative)
+            type: string
+            description: Affichée au survol et dans la visionneuse, 90 caractères au plus.
+            options:
+              maxlength: 90
+      - name: draft
+        label: Brouillon (non publié)
+        type: boolean
+        default: false
+        description: Cocher pour enregistrer l'article sans le mettre en ligne. Décocher pour le publier.

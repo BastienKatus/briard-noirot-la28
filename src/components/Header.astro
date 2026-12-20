@@ -1,11 +1,14 @@
 ---
 import { site } from '../data/site';
+import { navItems } from '../lib/nav';
 import { url } from '../lib/url';
 
 const current = Astro.url.pathname.replace(/\/?$/, '/');
-const links = site.nav.map((item) => {
+const home = url('/');
+const links = (await navItems()).map((item) => {
 	const href = url(item.href);
-	return { ...item, href, active: href === current };
+	// Une page d'article (/actualites/mon-article/) garde « Actualités » en surbrillance.
+	return { ...item, href, active: href === current || (href !== home && current.startsWith(href)) };
 });
 ---
 

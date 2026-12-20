@@ -25,6 +25,8 @@ export const site = {
 
 	nav: [
 		{ label: 'Accueil', href: '/' },
+		// Masqué automatiquement tant qu'aucune actualité n'est publiée (voir Header.astro).
+		{ label: 'Actualités', href: '/actualites/' },
 		{ label: 'Albums', href: '/albums/' },
 		{ label: 'Palmarès', href: '/palmares/' },
 		{ label: 'Dons & infos', href: '/infos/' },
