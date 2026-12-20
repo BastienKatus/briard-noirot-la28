@@ -1,0 +1,63 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import NewsCard from '../../components/NewsCard.astro';
+import { getNews } from '../../lib/news';
+import { url } from '../../lib/url';
+
+const news = await getNews();
+---
+
+<BaseLayout
+	title="Actualités · Chloé Briard et Vincent Noirot, en route vers LA 2028"
+	description="Le carnet de route de Chloé Briard et Vincent Noirot : stages, compétitions d’aviron de mer et coulisses de leur préparation pour les JO de Los Angeles 2028."
+>
+	<PageHeader
+		eyebrow="Actualités"
+		title="Carnet de route"
+		lead="Stages, courses et coulisses : nos nouvelles, écrites par nous, au fil de la route vers Los Angeles."
+		image="chloe-vincent-plage.jpg"
+	/>
+
+	<section class="section">
+		<div class="container">
+			{
+				news.length > 0 ? (
+					<div class="grid">
+						{news.map((entry, i) => (
+							<NewsCard entry={entry} featured={i === 0} />
+						))}
+					</div>
+				) : (
+					<div class="empty glass">
+						<h2>Premières nouvelles très bientôt</h2>
+						<p class="lead">
+							En attendant, retrouvez nos photos dans les <a href={url('/albums/')}>albums</a> ou découvrez comment{' '}
+							<a href={url('/infos/')}>nous soutenir</a>.
+						</p>
+					</div>
+				)
+			}
+		</div>
+	</section>
+</BaseLayout>
+
+<style>
+	.grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+		gap: 24px;
+	}
+
+	.empty {
+		max-width: 720px;
+		margin-inline: auto;
+		padding: clamp(28px, 5vw, 48px);
+		border-radius: var(--radius-xl);
+		text-align: center;
+	}
+
+	.empty .lead {
+		margin: 16px auto 0;
+	}
+</style>

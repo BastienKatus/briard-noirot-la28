@@ -1,5 +1,6 @@
 ---
 import { site } from '../data/site';
+import { navItems } from '../lib/nav';
 import { url } from '../lib/url';
 
 const year = new Date().getFullYear();
@@ -13,7 +14,7 @@ const credit = site.supporters.find((supporter) => supporter.credit);
 			<p class="small">Beach rowing sprint (BRS) · Équipe de France d’aviron · Objectif Los Angeles 2028</p>
 		</div>
 		<nav class="links" aria-label="Pied de page">
-			{site.nav.map((item) => <a href={url(item.href)}>{item.label}</a>)}
+			{(await navItems()).map((item) => <a href={url(item.href)}>{item.label}</a>)}
 			<a href={url('/infos/#mentions-legales')}>Mentions légales</a>
 		</nav>
 		<div class="supporters">

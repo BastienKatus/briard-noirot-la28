@@ -1,0 +1,245 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Gallery from '../../components/Gallery.astro';
+import Lightbox from '../../components/Lightbox.astro';
+import NewsCard from '../../components/NewsCard.astro';
+import { athletes } from '../../data/athletes';
+import { site } from '../../data/site';
+import { formatDate, getNews, isoDate, newsImage, type NewsEntry } from '../../lib/news';
+import { url } from '../../lib/url';
+
+export async function getStaticPaths() {
+	const news = await getNews();
+	return news.map((entry, i) => ({
+		params: { id: entry.id },
+		props: { entry, others: news.filter((_, j) => j !== i).slice(0, 2) },
+	}));
+}
+
+interface Props {
+	entry: NewsEntry;
+	others: NewsEntry[];
+}
+
+const { entry, others } = Astro.props;
+const { title, date, author, summary, cover, coverAlt, photos, draft } = entry.data;
+const { Content } = await render(entry);
+const coverImage = newsImage(cover);
+const gallery = photos.map((item) => ({ image: newsImage(item.image), alt: item.alt, caption: item.caption }));
+
+// Données structurées : article signé par l'athlète (ou les deux), décrit sur l'accueil.
+const home = new URL('/', Astro.site).href;
+const signers = athletes.filter((athlete) => author.includes(athlete.firstName));
+const share = await getImage({ src: coverImage, width: 1200, format: 'jpg' });
+const schema = {
+	'@context': 'https://schema.org',
+	'@type': 'BlogPosting',
+	headline: title,
+	description: summary,
+	datePublished: isoDate(date),
+	inLanguage: 'fr-FR',
+	image: new URL(share.src, Astro.site).href,
+	mainEntityOfPage: new URL(Astro.url.pathname, Astro.site).href,
+	author: signers.map((athlete) => ({ '@type': 'Person', '@id': `${home}#${athlete.id}`, name: `${athlete.firstName} ${athlete.lastName}` })),
+	publisher: { '@id': `${home}#site`, name: site.name },
+};
+---
+
+<BaseLayout title={`${title} · Actualités ${site.shortName}`} description={summary} schema={schema}>
+	<article class="article">
+		<header class="hero container">
+			<Image class="bg" src={coverImage} alt={coverAlt} widths={[800, 1400, 2000]} sizes="100vw" loading="eager" />
+			<div class="panel glass-dark">
+				<p class="meta">
+					<a class="back" href={url('/actualites/')}>Actualités</a>
+					<span aria-hidden="true">·</span>
+					<time datetime={isoDate(date)}>{formatDate(date)}</time>
+					<span aria-hidden="true">·</span>
+					<span>Par {author}</span>
+					{draft && <span class="tag draft">Brouillon</span>}
+				</p>
+				<h1>{title}</h1>
+				<p class="lead">{summary}</p>
+			</div>
+		</header>
+
+		<div class="section">
+			<div class="container narrow">
+				<div class="prose glass text">
+					<Content />
+				</div>
+			</div>
+		</div>
+
+		{
+			gallery.length > 0 && (
+				<section class="photos" aria-labelledby="photos-title">
+					<div class="container">
+						<h2 id="photos-title">En images</h2>
+						<Gallery photos={gallery} />
+					</div>
+				</section>
+			)
+		}
+	</article>
+
+	{
+		others.length > 0 && (
+			<section class="section more">
+				<div class="container">
+					<p class="eyebrow">À lire aussi</p>
+					<div class="grid">
+						{others.map((other) => (
+							<NewsCard entry={other} />
+						))}
+					</div>
+					<a class="btn btn-outline all" href={url('/actualites/')}>
+						Toutes les actualités
+					</a>
+				</div>
+			</section>
+		)
+	}
+
+	<Lightbox />
+</BaseLayout>
+
+<style>
+	.hero {
+		position: relative;
+		display: grid;
+		align-items: end;
+		min-height: clamp(360px, 48vw, 520px);
+		margin-top: 20px;
+		padding: clamp(16px, 3vw, 32px);
+		overflow: hidden;
+		border-radius: var(--radius-xl);
+		isolation: isolate;
+	}
+
+	.hero :global(.bg) {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.hero::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		background: linear-gradient(180deg, rgb(10 20 56 / 0.05), rgb(10 20 56 / 0.6));
+	}
+
+	.panel {
+		max-width: 760px;
+		padding: clamp(20px, 3vw, 32px);
+	}
+
+	.meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px;
+		margin: 0 0 12px;
+		color: rgb(255 255 255 / 0.88);
+		font-size: 0.9rem;
+		font-weight: 600;
+	}
+
+	.back {
+		color: var(--white);
+	}
+
+	.draft {
+		background: var(--red);
+		color: var(--white);
+	}
+
+	h1 {
+		color: var(--white);
+		font-size: clamp(2rem, 4.6vw, 3.2rem);
+	}
+
+	.lead {
+		margin: 14px 0 0;
+		color: rgb(255 255 255 / 0.88);
+	}
+
+	.narrow {
+		max-width: 820px;
+	}
+
+	.text {
+		padding: clamp(24px, 4vw, 48px);
+		font-size: 1.08rem;
+	}
+
+	.text :global(blockquote) {
+		margin: 1.4em 0;
+		padding: 4px 0 4px 18px;
+		border-left: 4px solid var(--red);
+		color: var(--ink-soft);
+		font-style: italic;
+	}
+
+	.text :global(> :last-child) {
+		margin-bottom: 0;
+	}
+
+	.photos {
+		padding-bottom: clamp(48px, 7vw, 88px);
+	}
+
+	.photos h2 {
+		margin-bottom: 24px;
+		font-size: clamp(1.6rem, 3vw, 2.2rem);
+	}
+
+	.more {
+		background: linear-gradient(180deg, transparent, rgb(0 85 164 / 0.06) 20%, rgb(0 85 164 / 0.06) 80%, transparent);
+	}
+
+	.grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+		gap: 24px;
+	}
+
+	.all {
+		margin-top: 28px;
+	}
+
+	/* Sur téléphone, le texte passe sous la photo au lieu de la recouvrir. */
+	@media (max-width: 640px) {
+		.hero {
+			display: block;
+			min-height: 0;
+			padding: 0;
+			background: var(--navy-900);
+		}
+
+		.hero :global(.bg) {
+			position: static;
+			height: auto;
+			aspect-ratio: 4 / 3;
+		}
+
+		.hero::after {
+			display: none;
+		}
+
+		.panel {
+			border: 0;
+			border-radius: 0;
+			background: none;
+			backdrop-filter: none;
+			-webkit-backdrop-filter: none;
+		}
+	}
+</style>

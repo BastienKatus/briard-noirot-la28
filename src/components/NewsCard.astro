@@ -1,0 +1,160 @@
+---
+import { Image } from 'astro:assets';
+import { formatDate, isoDate, newsImage, type NewsEntry } from '../lib/news';
+import { url } from '../lib/url';
+
+interface Props {
+	entry: NewsEntry;
+	/** Niveau du titre : h3 dans une section de l'accueil, h2 sur la page Actualités. */
+	heading?: 'h2' | 'h3';
+	/** Grande carte horizontale : article à la une, ou article seul dans sa liste. */
+	featured?: boolean;
+}
+
+const { entry, heading: Heading = 'h2', featured = false } = Astro.props;
+const { title, date, author, summary, cover, coverAlt, draft } = entry.data;
+const href = url(`/actualites/${entry.id}/`);
+---
+
+<article class:list={['card glass', { featured }]}>
+	<a class="media" href={href} tabindex="-1" aria-hidden="true">
+		<Image
+			src={newsImage(cover)}
+			alt={coverAlt}
+			widths={[400, 700, 1000, 1400]}
+			sizes={featured ? '(max-width: 760px) 100vw, 640px' : '(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 380px'}
+		/>
+	</a>
+	<div class="body">
+		<p class="meta">
+			<time datetime={isoDate(date)}>{formatDate(date)}</time>
+			<span class="tag">{author}</span>
+			{draft && <span class="tag draft">Brouillon</span>}
+		</p>
+		<Heading class="title"><a href={href}>{title}</a></Heading>
+		<p class="summary">{summary}</p>
+	</div>
+</article>
+
+<style>
+	.card {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
+		border-radius: var(--radius-lg);
+		transition: transform 0.2s ease;
+	}
+
+	.card:hover {
+		transform: translateY(-3px);
+	}
+
+	.media {
+		display: block;
+		aspect-ratio: 3 / 2;
+		overflow: hidden;
+	}
+
+	.media :global(img) {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		transition: transform 0.4s ease;
+	}
+
+	.card:hover .media :global(img) {
+		transform: scale(1.04);
+	}
+
+	.body {
+		display: grid;
+		gap: 10px;
+		padding: 20px 22px 24px;
+	}
+
+	.meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px;
+		margin: 0;
+		color: var(--ink-soft);
+		font-size: 0.88rem;
+		font-weight: 600;
+	}
+
+	.draft {
+		background: var(--red);
+		color: var(--white);
+	}
+
+	.title {
+		font-size: 1.25rem;
+		line-height: 1.25;
+	}
+
+	.title a {
+		color: inherit;
+		text-decoration: none;
+	}
+
+	/* Toute la carte est cliquable, sans dupliquer le lien pour les lecteurs d'écran. */
+	.title a::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+	}
+
+	.title a:focus-visible {
+		outline: none;
+	}
+
+	.card:has(.title a:focus-visible) {
+		outline: 3px solid var(--blue);
+		outline-offset: 3px;
+	}
+
+	.summary {
+		margin: 0;
+		color: var(--ink-soft);
+		font-size: 0.98rem;
+	}
+
+	.featured {
+		grid-column: 1 / -1;
+	}
+
+	@media (min-width: 760px) {
+		.featured {
+			display: grid;
+			grid-template-columns: 1.2fr 1fr;
+		}
+
+		/* La photo remplit sa moitié de carte, quelle que soit son orientation : la hauteur suit le texte. */
+		.featured .media {
+			position: relative;
+			aspect-ratio: auto;
+			min-height: 360px;
+		}
+
+		.featured .media :global(img) {
+			position: absolute;
+			inset: 0;
+		}
+
+		.featured .body {
+			align-content: center;
+			gap: 14px;
+			padding: clamp(24px, 4vw, 44px);
+		}
+
+		.featured .title {
+			font-size: clamp(1.5rem, 2.6vw, 2rem);
+		}
+
+		.featured .summary {
+			font-size: 1.05rem;
+		}
+	}
+</style>
