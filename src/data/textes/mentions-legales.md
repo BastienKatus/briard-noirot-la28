@@ -33,4 +33,4 @@ Vous pouvez demander l’accès, la rectification ou la suppression de vos donn�
 
 ## Propriété intellectuelle et crédits photos
 
-Les textes et photos de ce site ne peuvent être reproduits sans autorisation. Photos : FFAviron / Magaviron (Éric Marie), World Rowing et photographes des compétitions, _crédits à compléter_.
+Les textes et photos de ce site ne peuvent être reproduits sans autorisation. Photos : [SCT Prod](https://sct-prod.fr/), Pfister Vision, FFAviron / Magaviron (Éric Marie), World Rowing et photographes des compétitions, _crédits à compléter_.

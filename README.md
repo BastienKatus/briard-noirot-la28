@@ -77,7 +77,7 @@ Chloé et Vincent écrivent leurs actualités eux-mêmes sur [app.pagescms.org](
 
 ## À compléter avant la mise en ligne
 
-- [ ] Crédits photos, et accord des photographes (FFAviron / Magaviron, World Rowing…)
+- [ ] Crédits photos, et accord des photographes (SCT Prod, Pfister Vision, FFAviron / Magaviron, World Rowing…)
 - [ ] Relecture des biographies, du palmarès et de l’objectif LA 2028 par les athlètes
 - [ ] Slug de la cagnotte Soutiens ton Sportif de Vincent (celle de Chloé est en place)
 
